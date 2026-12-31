@@ -6,23 +6,41 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const host=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x8db6d0);scene.fog=new THREE.Fog(0x8db6d0,65,170);
-const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,250);camera.position.set(0,17,34);camera.lookAt(0,2,-4);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,260);camera.position.set(0,13,30);camera.lookAt(0,2,-12);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe5f4ff,0x35502a,2));const sun=new THREE.DirectionalLight(0xfff1d5,2.4);sun.position.set(-20,35,15);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xe5f4ff,0x35502a,1.55));const sun=new THREE.DirectionalLight(0xfff1d5,2.1);sun.position.set(-20,35,15);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,rough=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
 function box(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 function sphere(x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o}
-const grass=mat(0x347b43),dirt=mat(0xb77b4b),white=mat(0xf4f0df),dark=mat(0x172b42),blue=mat(0x24577b),skin=mat(0xb9784b),ballmat=mat(0xffffff,.3);
-box(0,-.5,-28,150,1,150,grass);const infield=new THREE.Mesh(new THREE.CircleGeometry(18,4),dirt);infield.rotation.x=-Math.PI/2;infield.rotation.z=Math.PI/4;infield.position.set(0,.02,-14);infield.scale.set(1.15,1.15,1);scene.add(infield);
-const diamond=[[-9,.08,-5],[0,.08,4],[9,.08,-5],[0,.08,-14]];for(const [x,y,z] of diamond){const b=new THREE.Mesh(new THREE.BoxGeometry(1.1,.16,1.1),white);b.position.set(x,y,z);b.rotation.y=Math.PI/4;scene.add(b)}
-box(0,.04,-5,1.2,.1,1.2,white);box(0,.06,-14,1.2,.1,1.2,white);
-for(let i=0;i<3;i++){const stand=box(i%2? -30:30,5,-22-i*9,7,10,65,mat(i%2?0x334c65:0x293e55));for(let j=0;j<5;j++)box(i%2?-30:30,1+j*1.7,-50,7,.12,65,mat(0x65798b))}
-for(let x=-42;x<=42;x+=4){box(x,10,-52,2,9,1,mat(0x43566a));}
-box(0,1,-55,90,2,2,mat(0x1c3043));
-const mound=new THREE.Mesh(new THREE.CylinderGeometry(2.5,3,.45,24),dirt);mound.position.set(0,.2,-17);scene.add(mound);
-function player(x,z,shirt,role){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.65,1.3,4,8),mat(shirt));torso.position.y=1.8;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),skin);head.position.y=3.05;g.add(head);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.18,16),dark);cap.position.y=3.48;g.add(cap);for(const dx of [-.45,.45]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.22,1,3,6),dark);leg.position.set(dx,.65,0);g.add(leg);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.2,1,3,6),skin);arm.position.set(dx*1.4,2,-.1);arm.rotation.z=dx>0?-.3:.3;g.add(arm)}return g}
-const pitcher=player(0,-18,0xd9e7f4,'P'),batter=player(-3,3,0x245fba,'B');batter.rotation.y=.25;
-const bat=box(-2.05,2.05,2.2,.16,.16,2.2,mat(0xc58b4a));bat.rotation.x=-.3;
+const grass=mat(0x286b38),dirt=mat(0xa96d43),white=mat(0xf5f0df),dark=mat(0x172b42),blue=mat(0x24577b),skin=mat(0xb9784b),ballmat=mat(0xffffff,.24),concrete=mat(0x526477),seat=mat(0x24415c);
+box(0,-.65,-24,180,1.2,180,grass);
+// Franjas de césped alternadas para dar profundidad visual
+for(let z=-78;z<28;z+=8)box(0,-.035,z,118,.035,7.8,mat((Math.round(z/8)%2)?0x2d773d:0x347f43));
+// Jardín exterior y diamante de tierra
+const out=new THREE.Mesh(new THREE.CircleGeometry(48,64),grass);out.rotation.x=-Math.PI/2;out.position.set(0,.02,-20);scene.add(out);
+const infield=new THREE.Mesh(new THREE.CircleGeometry(18,48),dirt);infield.rotation.x=-Math.PI/2;infield.position.set(0,.055,-12);scene.add(infield);
+const basePts=[[-10,.12,-2],[0,.12,8],[10,.12,-2],[0,.12,-14]];
+for(const [x,y,z] of basePts){const b=box(x,y,z,.95,.13,.95,white);b.rotation.y=Math.PI/4}
+const home=box(0,.13,-2,.9,.13,.9,white);home.rotation.y=Math.PI/4;
+function line(points,color=0xf6f0dd){const g=new THREE.BufferGeometry().setFromPoints(points.map(p=>new THREE.Vector3(...p)));const o=new THREE.Line(g,new THREE.LineBasicMaterial({color}));scene.add(o)}
+line([[0,.12,-2],[-10,.12,-2],[-42,.12,-44]]);line([[0,.12,-2],[10,.12,-2],[42,.12,-44]]);
+// Cajas de bateo y zona del receptor
+for(const x of [-2.2,2.2]){const z=-2.1;line([[x,.14,z-1.6],[x,.14,z+1.5],[x*1.1,.14,z+1.5]])}
+box(0,.12,-3.8,1.1,.12,.18,white);
+const mound=new THREE.Mesh(new THREE.CylinderGeometry(2.8,3.2,.55,32),dirt);mound.position.set(0,.3,-17);scene.add(mound);box(0,.6,-17,.7,.08,.2,white);
+// Valla del outfield curvada por tramos
+for(let i=0;i<=24;i++){const x=-48+i*4;const z=-47+Math.abs(x)*.12;box(x,2.1,z,.18,4.2,.18,mat(0x253d50));box(x,4.1,z,.22,.18,.22,mat(0xe2e8ed))}
+for(let x=-48;x<48;x+=4){const z=-47+Math.abs(x)*.12;box(x+2,2.5,z,4,.12,.12,mat(0x456276))}
+box(0,5,-54,24,10,2,concrete);box(0,10.2,-52.8,22,.3,.2,mat(0x172536));box(0,7,-52.7,15,2.3,.12,mat(0x071522));
+for(let i=0;i<5;i++)box(-6+i*3,7,.0,.08,2,.08,mat(0x263e53));
+// Gradas laterales, filas de asientos y público estilizado
+for(const side of [-1,1]){box(side*32,3,-19,12,6,78,concrete);for(let row=0;row<8;row++){const x=side*(27+row*1.25);box(x,6+row*.65,-19,1.1,.22,75,seat);for(let col=0;col<32;col++){const z=-53+col*2.2;const person=sphere(x,6.45+row*.65,z,.24,mat([0xd45b4f,0xe1c36b,0x4d8bc1,0xe5e9ed,0x397b5a][(row+col)%5]));person.scale.y=1.5}}}
+// Torres de iluminación
+for(const x of [-53,53])for(const z of [-42,8]){box(x,13,z,.55,26,.55,mat(0x536477));box(x,26,z,7,.35,2,mat(0x25394c));for(let i=0;i<5;i++)box(x-2.5+i*1.25,26.3,z, .8,.25,1,mat(0xfff2cf))}
+
+function player(x,z,shirt,role){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const jersey=mat(shirt),pants=mat(0xf0eee5),glove=mat(0x493321);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.55,1.25,5,10),jersey);torso.position.y=1.82;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.39,20,16),skin);head.position.y=3.03;g.add(head);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.16,20),dark);cap.position.y=3.4;g.add(cap);const brim=new THREE.Mesh(new THREE.BoxGeometry(.7,.07,.42),dark);brim.position.set(0,3.34,.28);g.add(brim);for(const dx of [-.32,.32]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.95,4,8),pants);leg.position.set(dx,.68,0);g.add(leg);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.32,.16,.55),dark);shoe.position.set(dx,.13,.12);g.add(shoe)}const arms=[];for(const dx of [-.68,.68]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.85,4,8),jersey);arm.position.set(dx,2.05,.02);arm.rotation.z=dx>0?-.48:.48;g.add(arm);const hand=sphere(dx*1.08,1.55,.12,.16,skin);g.add(hand);arms.push(arm)}const number=box(0,1.9,.53,.34,.48,.035,mat(0xf7f7f7));g.add(number);return {group:g,arms}}
+const pitcherRig=player(0,-18,0xd9e7f4,'P'),batterRig=player(-3,3,0x245fba,'B');const pitcher=pitcherRig.group,batter=batterRig.group;batter.rotation.y=.25;
+const batGroup=new THREE.Group();batGroup.position.set(-2.0,2.05,2.0);batter.add(batGroup);const bat=new THREE.Mesh(new THREE.CylinderGeometry(.055,.095,2.5,12),mat(0xb78348));bat.rotation.z=-Math.PI/2.8;batGroup.add(bat);
 const ball=sphere(0,2,-18,.23,ballmat);let state={balls:0,strikes:0,outs:0,home:0,away:0,inning:1,pitching:false,flight:0,px:0,py:2,pz:-18,zone:false,abs:false,hit:false};let last=performance.now();
 const $=id=>document.getElementById(id);function message(t){$('message').textContent=t}function update(){ $('runs').textContent=state.away+' - '+state.home;$('count').textContent='BOLAS '+state.balls+' · STRIKES '+state.strikes+' · OUTS '+state.outs;$('inning').textContent=state.inning+'ª ENTRADA · AL BATE'}
 function resetCount(){state.balls=0;state.strikes=0;state.outs=0;state.home=0;state.away=0;state.inning=1;state.pitching=false;state.flight=0;ball.position.set(0,2,-18);update();message('¡LISTO PARA JUGAR!')}
